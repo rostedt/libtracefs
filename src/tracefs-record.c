@@ -54,17 +54,14 @@ struct tracefs_cpu *
 tracefs_cpu_alloc_fd(int fd, int subbuf_size, bool nonblock)
 {
 	struct tracefs_cpu *tcpu;
-	int mode = O_RDONLY;
 	int ret;
 
 	tcpu = calloc(1, sizeof(*tcpu));
 	if (!tcpu)
 		return NULL;
 
-	if (nonblock) {
-		mode |= O_NONBLOCK;
+	if (nonblock)
 		tcpu->flags |= TC_NONBLOCK | TC_PERM_NONBLOCK;
-	}
 
 	tcpu->splice_pipe[0] = -1;
 	tcpu->splice_pipe[1] = -1;
