@@ -27,6 +27,7 @@ kprobe_alloc(enum tracefs_dynevent_type type, const char *system, const char *ev
 	struct tracefs_dynevent *kp;
 	const char *sys = system;
 	const char *ename = event;
+	char *aname = NULL;
 	char *tmp;
 
 	if (!addr) {
@@ -37,17 +38,17 @@ kprobe_alloc(enum tracefs_dynevent_type type, const char *system, const char *ev
 		sys = KPROBE_DEFAULT_GROUP;
 
 	if (!event) {
-		ename = strdup(addr);
-		if (!ename)
+		aname = strdup(addr);
+		if (!aname)
 			return NULL;
-		tmp = strchr(ename, ':');
+		tmp = strchr(aname, ':');
 		if (tmp)
 			*tmp = '\0';
+		ename = aname;
 	}
 
 	kp = tfs_dynevent_alloc(type, sys, ename, addr, format);
-	if (!event)
-		free((char *)ename);
+	free(aname);
 
 	return kp;
 }
