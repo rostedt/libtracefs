@@ -1721,7 +1721,7 @@ static void test_instance_follow_events_clear(struct tracefs_instance *instance)
 	/* Shrink the buffer to make sure we have missed events */
 	page_size = getpagesize();
 	save_size = tracefs_instance_get_buffer_size(instance, 0);
-	ret = tracefs_instance_set_buffer_size(instance, page_size * 4, 0);
+	ret = tracefs_instance_set_buffer_size(instance, (page_size * 4) / 1024, 0);
 	CU_TEST(ret == 0);
 
 	tracefs_trace_on(instance);
