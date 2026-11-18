@@ -1973,15 +1973,27 @@ static void test_cpu_pipe(struct test_cpu_data *data, int expect)
 static void test_instance_trace_cpu_pipe(struct tracefs_instance *instance, bool map)
 {
 	struct test_cpu_data data;
+	int big_num;
 
 	if (setup_trace_cpu(instance, &data, true, map))
 		return;
+
+	/*
+	 * Scale the number of sub-buffers to write to the sub-buffer size,
+	 * using 1000 sub-buffers of 4K as reference. With the memory mapped
+	 * buffer every read writes a full (zero padded) sub-buffer, which on
+	 * architectures with large sub-buffers (64K PAGE_SIZE) can easily
+	 * fill the file system holding the temporary file.
+	 */
+	big_num = 1000 * 4096 / data.bufsize;
+	if (big_num < 1)
+		big_num = 1;
 
 	test_cpu_pipe(&data, 1);
 	test_cpu_pipe(&data, data.events_per_buf / 2);
 	test_cpu_pipe(&data, data.events_per_buf);
 	test_cpu_pipe(&data, data.events_per_buf + 1);
-	test_cpu_pipe(&data, data.events_per_buf * 1000);
+	test_cpu_pipe(&data, data.events_per_buf * big_num);
 
 	shutdown_trace_cpu(&data);
 }
