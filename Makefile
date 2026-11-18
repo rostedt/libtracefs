@@ -217,6 +217,7 @@ ifneq ($(shell id -u), 0)
 	$(error "The unit test should be run as root, as it reuqires full access to tracefs")
 endif
 	CK_FORK=no LD_LIBRARY_PATH=$(bdir) $(VALGRIND) \
+		--fair-sched=yes \
 		--show-leak-kinds=all --leak-resolution=high \
 		--leak-check=full --show-possibly-lost=yes \
 		--track-origins=yes -s \
