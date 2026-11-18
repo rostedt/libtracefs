@@ -1942,15 +1942,34 @@ static void *trace_cpu_thread(void *arg)
 	return (void *)ret;
 }
 
+static ssize_t get_cpu_overrun(struct tracefs_instance *instance, int cpu)
+{
+	struct tracefs_buffer_stat *tstat;
+	ssize_t overrun;
+
+	tstat = tracefs_instance_get_stat(instance, cpu);
+	if (!tstat)
+		return -1;
+	overrun = tracefs_buffer_stat_overrun(tstat);
+	tracefs_instance_put_stat(tstat);
+
+	return overrun;
+}
+
 static void test_cpu_pipe(struct test_cpu_data *data, int expect)
 {
 	pthread_t thread;
+	ssize_t overrun;
 	void *retval;
 	long ret;
 	int cnt;
 
 	tracefs_instance_file_clear(data->instance, "trace");
 	ftruncate(data->fd, 0);
+
+	/* The events are generated on CPU 0, see setup_trace_cpu() */
+	overrun = get_cpu_overrun(data->instance, 0);
+	CU_TEST(overrun >= 0);
 
 	data->done = false;
 
@@ -1967,7 +1986,14 @@ static void test_cpu_pipe(struct test_cpu_data *data, int expect)
 
 	cnt = read_trace_cpu_file(data);
 
-	CU_TEST(cnt == expect);
+	/*
+	 * If the reader can not keep up with the writer (for example
+	 * when running under valgrind), the ring buffer overwrites the
+	 * oldest events. Those events are lost, but accounted for by
+	 * the kernel in the overrun counter.
+	 */
+	overrun = get_cpu_overrun(data->instance, 0) - overrun;
+	CU_TEST(cnt + overrun == expect);
 }
 
 static void test_instance_trace_cpu_pipe(struct tracefs_instance *instance, bool map)
