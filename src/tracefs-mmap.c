@@ -205,18 +205,37 @@ __hidden int tfs_mmap_load_subbuf(void *mapping, struct kbuffer *kbuf)
 		return 1;
 	}
 
-	/* See if a new page is ready? */
-	if (get_reader(tmap) < 0)
-		return -1;
-	id = tmap->map->reader.id;
-	data = tmap->data + tmap->map->subbuf_size * id;
+	for (;;) {
+		__u32 read = tmap->map->reader.read;
 
-	/*
-	 * If the sub-buffer hasn't changed, then there's no more
-	 * events to read.
-	 */
-	if (data == kbuffer_subbuffer(kbuf))
-		return 0;
+		/* See if a new page is ready? */
+		if (get_reader(tmap) < 0)
+			return -1;
+		id = tmap->map->reader.id;
+		data = tmap->data + tmap->map->subbuf_size * id;
+
+		if (data != kbuffer_subbuffer(kbuf))
+			break;
+
+		/*
+		 * If the sub-buffer hasn't changed and the kernel did not
+		 * move its read position, then there's no more events to read.
+		 */
+		if (tmap->map->reader.read == read)
+			return 0;
+
+		/*
+		 * Events were added to the reader sub-buffer after it was
+		 * swapped in. In that case the kernel only moves its read
+		 * position forward to the end of the sub-buffer, and does
+		 * not swap in a new one. Check for new events on the
+		 * current sub-buffer, and if there are none, ask again
+		 * for the next sub-buffer.
+		 */
+		kbuffer_refresh(kbuf);
+		if (kbuffer_curr_size(kbuf))
+			return 1;
+	}
 
 	kbuffer_load_subbuffer(kbuf, data);
 	return 1;
