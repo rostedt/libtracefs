@@ -96,6 +96,7 @@ static struct tracefs_cpu *cpu_open(struct tracefs_instance *instance,
 	struct tracefs_cpu *tcpu;
 	struct tep_handle *tep;
 	struct kbuffer *kbuf;
+	char *instance_dir = NULL;
 	char path[128];
 	int mode = O_RDONLY;
 	int subbuf_size;
@@ -115,8 +116,18 @@ static struct tracefs_cpu *cpu_open(struct tracefs_instance *instance,
 	if (!tep)
 		goto fail;
 
-	/* Get the size of the page */
-	ret = tracefs_load_headers(NULL, tep);
+	/*
+	 * Get the size of the sub buffer from the instance being opened, as it
+	 * can have a buffer_subbuf_size_kb of its own.
+	 */
+	if (instance) {
+		instance_dir = tracefs_instance_get_dir(instance);
+		if (!instance_dir)
+			goto fail;
+	}
+
+	ret = tracefs_load_headers(instance_dir, tep);
+	tracefs_put_tracing_file(instance_dir);
 	if (ret < 0)
 		goto fail;
 
@@ -426,7 +437,7 @@ static int mmap_read(struct tracefs_cpu *tcpu, void *buffer, bool nonblock)
 	void *mapping = tcpu->mapping;
 	int ret;
 
-	ret = tfs_mmap_read(mapping, buffer);
+	ret = tfs_mmap_read(mapping, buffer, tcpu->subbuf_size);
 	if (ret <= 0) {
 		if (!ret && nonblock)
 			errno = EAGAIN;

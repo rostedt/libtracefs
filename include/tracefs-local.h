@@ -120,7 +120,7 @@ int tfs_append_filter(char **filter, unsigned int *state,
 void *tfs_mmap(int fd, struct kbuffer *kbuf);
 void tfs_unmap(void *mapping);
 int tfs_mmap_load_subbuf(void *mapping, struct kbuffer *kbuf);
-int tfs_mmap_read(void *mapping, void *buffer);
+int tfs_mmap_read(void *mapping, void *buffer, int len);
 
 struct tracefs_synth *
 tfs_synth_init_from(struct tep_handle *tep,

@@ -241,7 +241,7 @@ __hidden int tfs_mmap_load_subbuf(void *mapping, struct kbuffer *kbuf)
 	return 1;
 }
 
-__hidden int tfs_mmap_read(void *mapping, void *buffer)
+__hidden int tfs_mmap_read(void *mapping, void *buffer, int len)
 {
 	struct trace_mmap *tmap = mapping;
 	struct kbuffer *kbuf;
@@ -249,6 +249,13 @@ __hidden int tfs_mmap_read(void *mapping, void *buffer)
 
 	if (!tmap)
 		return -1;
+
+	/*
+	 * @len is the sub buffer size the caller was told to allocate, which
+	 * can be smaller than the mapping's if the two disagree.
+	 */
+	if (len > tmap->map->subbuf_size)
+		len = tmap->map->subbuf_size;
 
 	kbuf = tmap->kbuf;
 
@@ -258,7 +265,7 @@ __hidden int tfs_mmap_read(void *mapping, void *buffer)
 		return ret;
 
 	/* Update the buffer */
-	ret = kbuffer_read_buffer(kbuf, buffer, tmap->map->subbuf_size);
+	ret = kbuffer_read_buffer(kbuf, buffer, len);
 	if (ret <= 0)
 		return ret;
 
