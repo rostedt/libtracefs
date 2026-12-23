@@ -42,14 +42,16 @@ called for the top top instance.
 The *tracefs_instance_exists()* function checks if an instance with the given
 _name_ exists in the system.
 
-The *tracefs_instace_get_buffer_size()* returns the size of the ring buffer. If _cpu_
-is negative, it returns the total size of all the per CPU ring buffers, otherwise
-it returns the size of the per CPU ring buffer for _cpu_.
+The *tracefs_instace_get_buffer_size()* returns the size in kilobytes of the
+ring buffer. If _cpu_ is negative, it returns the total size of all the per
+CPU ring buffers, otherwise it returns the size of the per CPU ring buffer
+for _cpu_.
 
-The *tracefs_instance_set_buffer_size()* function sets the size of the ring buffer.
-If _cpu_ is negative, then it sets all the per CPU ring buffers to _size_ (note
-the total size is the number of CPUs * _size_). If _cpu_ is specified, then it only
-sets the size of the per CPU ring buffer.
+The *tracefs_instance_set_buffer_size()* function sets the size of the ring
+buffer.  If _cpu_ is negative, then it sets all the per CPU ring buffers to
+_size_ (in kilobytes) (note the total size is the number of CPUs * _size_).
+If _cpu_ is specified, then it only sets the size of the per CPU ring
+buffer.
 
 The *tracefs_instance_set_buffer_percent()* sets the buffer percent value of
 the tracing ring buffer for _instance_ or the top level buffer if _instance_ is
