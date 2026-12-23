@@ -1470,7 +1470,7 @@ yyreduce:
 
   case 60: /* match: item EQ item  */
 #line 244 "sqlhist.y"
-                { CHECK_RETURN_VAL(tfs_add_match(sb, (yyvsp[-2].expr), (yyvsp[0].expr))); }
+                { if (yynerrs < 0) printf("Shutup unused yynerrs message\n"); CHECK_RETURN_VAL(tfs_add_match(sb, (yyvsp[-2].expr), (yyvsp[0].expr))); }
 #line 1475 "sqlhist.tab.c"
     break;
 

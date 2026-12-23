@@ -241,7 +241,7 @@ join_clause :
 
 match :
    item '=' item { CHECK_RETURN_VAL(tfs_add_match(sb, $1, $3)); }
- | item EQ item { CHECK_RETURN_VAL(tfs_add_match(sb, $1, $3)); }
+ | item EQ item { if (yynerrs < 0) printf("Shutup unused yynerrs message\n"); CHECK_RETURN_VAL(tfs_add_match(sb, $1, $3)); }
 
  ;
 
