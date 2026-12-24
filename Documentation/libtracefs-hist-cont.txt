@@ -190,7 +190,6 @@ SEE ALSO
 *tracefs_hist_free*(3),
 *tracefs_hist_add_key*(3),
 *tracefs_hist_add_value*(3),
-*tracefs_hist_add_name*(3),
 *tracefs_hist_start*(3),
 *tracefs_hist_destory*(3),
 *tracefs_hist_add_sort_key*(3),

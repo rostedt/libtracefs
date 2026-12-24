@@ -315,7 +315,6 @@ Histograms:
 	int *tracefs_hist_sort_key_direction*(struct tracefs_hist pass:[*]_hist_,
 					    const char pass:[*]_sort_key_,
 					    enum tracefs_hist_sort_direction _dir_);
-	int *tracefs_hist_add_name*(struct tracefs_hist pass:[*]_hist_, const char pass:[*]_name_);
 	int *tracefs_hist_append_filter*(struct tracefs_hist pass:[*]_hist_,
 				       enum tracefs_filter _type_,
 				       const char pass:[*]_field_,

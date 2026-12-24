@@ -4,7 +4,7 @@ libtracefs(3)
 NAME
 ----
 tracefs_hist_add_sort_key, tracefs_hist_set_sort_key, tracefs_hist_sort_key_direction,
-tracefs_hist_add_name, tracefs_hist_append_filter, tracefs_hist_echo_cmd, tracefs_hist_command,
+tracefs_hist_append_filter, tracefs_hist_echo_cmd, tracefs_hist_command,
 tracefs_hist_get_name, tracefs_hist_get_event, tracefs_hist_get_system - Update and describe an event histogram
 
 SYNOPSIS
@@ -21,8 +21,6 @@ int *tracefs_hist_set_sort_key*(struct tracefs_hist pass:[*]_hist_,
 int *tracefs_hist_sort_key_direction*(struct tracefs_hist pass:[*]_hist_,
 				    const char pass:[*]_sort_key_,
 				    enum tracefs_hist_sort_direction _dir_);
-
-int *tracefs_hist_add_name*(struct tracefs_hist pass:[*]_hist_, const char pass:[*]_name_);
 
 int *tracefs_hist_append_filter*(struct tracefs_hist pass:[*]_hist_,
 			       enum tracefs_filter _type_,
@@ -71,12 +69,6 @@ be NULL.
 existing sort key of _hist_. The _sort_key_ is the sort key to change, and
 _dir_ can be either TRACEFS_HIST_SORT_ASCENDING or TRACEFS_HIST_SORT_DESCENDING,
 to make the direction of the sort key either ascending or descending respectively.
-
-*tracefs_hist_add_name*() adds a name to a histogram. A histogram may be
-named and if the name matches between more than one event, and they have
-compatible keys, the multiple histograms with the same name will be merged
-into a single histogram (shown by either event's hist file). The _hist_
-is the histogram to name, and the _name_ is the name to give it.
 
 *tracefs_hist_append_filter*() creates a filter or appends to it for the
 histogram  event. Depending on _type_, it will build a string of tokens for

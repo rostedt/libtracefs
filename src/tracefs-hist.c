@@ -13,6 +13,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <errno.h>
 #include <ctype.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -493,22 +494,13 @@ int tracefs_hist_add_value(struct tracefs_hist *hist, const char *value)
  * @hist: The histogram to name.
  * @name: The name of the histogram.
  *
- * Adds a name to the histogram. Named histograms will share their
- * data with other events that have the same name as if it was
- * a single histogram.
- *
- * If the histogram already has a name, this will fail.
- *
- * Returns 0 on success, -1 on error.
+ * The kernel no longer supports this. Return -1 and add
+ * errno = EOPNOTSUPP.
  */
 int tracefs_hist_add_name(struct tracefs_hist *hist, const char *name)
 {
-	if (hist->name)
-		return -1;
-
-	hist->name = strdup(name);
-
-	return hist->name ? 0 : -1;
+	errno = EOPNOTSUPP;
+	return -1;
 }
 
 static char **

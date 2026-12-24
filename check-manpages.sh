@@ -44,7 +44,7 @@ for man in ${MAIN}-*.txt; do
 	done
 done
 
-DEPRECATED="*tracefs_event_append_filter* *tracefs_event_verify_filter*"
+DEPRECATED="*tracefs_event_append_filter* *tracefs_event_verify_filter* *tracefs_hist_add_name*"
 
 sed -ne 's/^[a-z].*[ \*]\([a-z_][a-z_]*\)(.*/\1/p' -e 's/^\([a-z_][a-z_]*\)(.*/\1/p' ../include/tracefs.h | while read f; do
 	if ! grep -q '\*'${f}'\*' $MAIN_FILE; then
